@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шахматы — Игра</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #1a1a2e;
+    color: #eee;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  h2 { color: #e2b96f; margin-bottom: 8px; font-size: 1.4rem; }
+  #status {
+    background: #16213e;
+    padding: 10px 20px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 1rem;
+    min-width: 260px;
+    text-align: center;
+    border: 1px solid #0f3460;
+  }
+  #room-info {
+    font-size: 0.85rem;
+    color: #888;
+    margin-bottom: 12px;
+  }
+  #room-info span { color: #e2b96f; font-weight: bold; }
+  .board-container { position: relative; }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    border: 3px solid #e2b96f;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .cell {
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .cell.light { background: #f0d9b5; }
+  .cell.dark  { background: #b58863; }
+  .cell.selected { background: #f6f669 !important; }
+  .cell.possible { background: rgba(20,85,30,0.5) !important; }
+  .cell.possible::after {
+    content: '';
+    width: 28px; height: 28px;
+    background: rgba(20,85,30,0.4);
+    border-radius: 50%;
+    position: absolute;
+  }
+  .cell.last-move { background: rgba(20,85,30,0.3) !important; }
+  .cell:hover { filter: brightness(1.1); }
+  .coords-row {
+    display: flex;
+    margin-top: 4px;
+  }
+  .coord {
+    width: 70px;
+    text-align: center;
+    font-size: 0.7rem;
+    color: #888;
+  }
+  .coords-col {
+    position: absolute;
+    left: -18px;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .coord-side {
+    height: 70px;
+    display: flex;
+    align-items: center;
+    font-size: 0.7rem;
+    color: #888;
+  }
+  #buttons { margin-top: 16px; display: flex; gap: 10px; }
+  .btn {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: bold;
+  }
+  .btn-home { background: #0f3460; color: #e2b96f; }
+  .btn-copy { background: #e2b96f; color: #1a1a2e; }
+  .btn:hover { opacity: 0.85; }
+  #overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+  #overlay.show { display: flex; }
+  .modal {
+    background: #16213e;
+    padding: 40px;
+    border-radius: 16px;
+    text-align: center;
+    border: 2px solid #e2b96f;
+  }
+  .modal h2 { font-size: 2rem; margin-bottom: 12px; }
+  .modal p { color: #aaa; margin-bottom: 24px; }
+  @media (max-width: 600px) {
+    .cell { width: 42px; height: 42px; font-size: 26px; }
+    .coord { width: 42px; }
+    .coord-side { height: 42px; }
+    .cell.possible::after { width: 18px; height: 18px; }
+  }
+</style>
+</head>
+<body>
+<h2>♟️ Шахматы онлайн</h2>
+<div id="room-info">Комната: <span id="roomCode"></span></div>
+<div id="status">Подключение...</div>
+
+<div class="board-container">
+  <div class="coords-col" id="coordsCol"></div>
+  <div id="board"></div>
+  <div class="coords-row" id="coordsRow"></div>
+</div>
+
+<div id="buttons">
+  <button class="btn btn-copy" onclick="copyRoom()">📋 Скопировать ссылку</button>
+  <button class="btn btn-home" onclick="location.href='/'">🏠 Главная</button>
+</div>
+
+<div id="overlay">
+  <div class="modal">
+    <h2 id="winnerText"></h2>
+    <p id="winnerSub"></p>
+    <button class="btn btn-copy" onclick="location.reload()">🔄 Новая игра</button>
+  </div>
+</div>
+
+<script src="chess.js"></script>
+</body>
+</html>
